@@ -1,0 +1,31 @@
+# === Laravel ===
+apps/api-laravel/vendor/
+apps/api-laravel-base/vendor/
+apps/api-laravel-fresh/vendor/
+apps/*/storage/logs/
+apps/*/.env
+apps/*/bootstrap/cache/*.php
+apps/*/public/storage
+
+# === React / Node ===
+apps/web-react/node_modules/
+apps/web-react/dist/
+apps/web-react/.env
+apps/web-react/.env.local
+
+# === OS & IDE ===
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/settings.json
+*.suo
+*.user
+
+# === Docker ===
+.docker-data/
+
+# === Données sensibles ===
+*.pem
+*.key
+*.p12

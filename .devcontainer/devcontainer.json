@@ -1,0 +1,74 @@
+{
+  "name": "BTP Pilote Development",
+  "image": "mcr.microsoft.com/devcontainers/php:1.1-8.2-bullseye",
+  
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "18"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+
+  "onCreateCommand": "sh .devcontainer/init.sh",
+  
+  "postCreateCommand": ".devcontainer/post-create.sh",
+
+  "forwardPorts": [
+    8000,
+    3000,
+    5432,
+    6379
+  ],
+
+  "portsAttributes": {
+    "8000": {
+      "label": "Laravel API",
+      "onAutoForward": "notify"
+    },
+    "3000": {
+      "label": "React Dev",
+      "onAutoForward": "notify"
+    },
+    "5432": {
+      "label": "PostgreSQL",
+      "onAutoForward": "silent"
+    },
+    "6379": {
+      "label": "Redis",
+      "onAutoForward": "silent"
+    }
+  },
+
+  "remoteEnv": {
+    "APP_ENV": "development",
+    "DB_HOST": "db",
+    "REDIS_HOST": "redis"
+  },
+
+  "remoteUser": "vscode",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.vscode-typescript-next",
+        "ES7-snippets.es7-react-js-snippets",
+        "felixbecker.php-debug",
+        "ms-vscode.makefile-tools",
+        "eamodio.gitlens",
+        "charliermarsh.ruff",
+        "Vue.volar"
+      ],
+      "settings": {
+        "php.validate.executablePath": "/usr/local/bin/php",
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true,
+        "[php]": {
+          "editor.defaultFormatter": "felixbecker.php-debug"
+        },
+        "[typescript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        }
+      }
+    }
+  }
+}

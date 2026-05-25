@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mv architect.md .claude/prompts/architect.md)",
+      "Bash(mv backend.md .claude/prompts/backend.md)",
+      "Bash(mv frontend.md .claude/prompts/frontend.md)",
+      "Bash(mv offline.md .claude/prompts/offline.md)",
+      "PowerShell(Set-Location \"c:\\\\Users\\\\fasop\\\\BTP Pilote\\\\apps\\\\web-react\"; $result = node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1; if \\($result\\) { $result } else { Write-Host \"No TypeScript errors\" }; Write-Host \"Exit: $LASTEXITCODE\")",
+      "Bash(xargs grep *)",
+      "Bash(npx vitest *)",
+      "Bash(composer create-project *)"
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+version: '3.8'
+
+services:
+  # Laravel API Backend
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: btp-pilote-api
+    working_dir: /app
+    environment:
+      - APP_ENV=development
+      - APP_DEBUG=true
+      - DB_CONNECTION=pgsql
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_DATABASE=btp_pilote
+      - DB_USERNAME=btp_user
+      - DB_PASSWORD=btp_password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - QUEUE_CONNECTION=redis
+    volumes:
+      - ./apps/api-laravel:/app
+      - /app/vendor
+      - /app/node_modules
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+    command: php -S 0.0.0.0:8000 -t public
+    networks:
+      - btp-network
+
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: btp-pilote-db
+    environment:
+      - POSTGRES_DB=btp_pilote
+      - POSTGRES_USER=btp_user
+      - POSTGRES_PASSWORD=btp_password
+    volumes:
+      - btp_db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - btp-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U btp_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache & Queue
+  redis:
+    image: redis:7-alpine
+    container_name: btp-pilote-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - btp_redis_data:/data
+    networks:
+      - btp-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # React Development Server
+  web:
+    build:
+      context: ./apps/web-react
+      dockerfile: Dockerfile.dev
+    container_name: btp-pilote-web
+    working_dir: /app
+    volumes:
+      - ./apps/web-react:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000/api
+      - NODE_ENV=development
+    depends_on:
+      - app
+    networks:
+      - btp-network
+    command: npm start
+
+  # MinIO Object Storage (S3-compatible)
+  minio:
+    image: minio/minio:latest
+    container_name: btp-pilote-storage
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - btp_minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - btp-network
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  btp_db_data:
+    driver: local
+  btp_redis_data:
+    driver: local
+  btp_minio_data:
+    driver: local
+
+networks:
+  btp-network:
+    driver: bridge
